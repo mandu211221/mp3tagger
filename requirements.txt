@@ -1,0 +1,7 @@
+mutagen
+requests
+PySide6
+keyring
+syncedlyrics
+beautifulsoup4
+ytmusicapi

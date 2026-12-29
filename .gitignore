@@ -1,0 +1,18 @@
+# 가상환경·빌드 결과
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+
+# 로그·임시 파일
+*.log
+*.tmp
+
+# 편집기·OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
