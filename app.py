@@ -25,7 +25,7 @@ from settings_tab import RemoteBrowser, SettingsTab
 LABELS = {"title": "제목", "artist": "가수", "album": "앨범",
           "albumartist": "앨범 가수", "date": "연도", "track": "트랙", "genre": "장르"}
 
-VERSION = "2026.3"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
+VERSION = "2026.4"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
 COVER_SIZE = 220     # 앨범아트 미리보기 한 변 크기 (픽셀)
 
 
@@ -756,7 +756,8 @@ class Main(QMainWindow):
         return Picker(
             self, title, " ".join(online.guess(item)).strip(),
             lambda q: online.rank_tags(item, online.search_tags(q, sources)),
-            lambda h: f"{h['artist']} - {h['title']} ({mmss(h['duration'])})",
+            lambda h: f"{h['artist']} - {h['title']} "
+                      f"({mmss(h['duration']) if h.get('duration') else '길이 모름'})",
             lambda h: "\n".join(f"{v}: {h[k]}" for k, v in LABELS.items()), batch)
 
     def ask_overwrite(self, what):

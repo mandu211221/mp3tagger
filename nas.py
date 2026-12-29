@@ -16,9 +16,10 @@ DEFAULTS = {"mode": "smb", "nas": "", "domain": "", "port": 5006, "https": True,
             "folder": "", "user": "", "remember": False, "theme": "어둡게",
             "art_source": "itunes", "art_country": "KR", "art_size": 600,
             "art_overwrite": False, "korea_added": False, "world_added": False,
+            "kr_tags_added": False,
             "lyric_sources": ["bugs", "genie", "melon", "lrclib", "netease", "ytmusic",
                               "musixmatch", "megalobiz", "genius"],
-            "tag_sources": ["itunes", "spotify", "ytmusic"],
+            "tag_sources": ["itunes", "spotify", "ytmusic", "bugs", "genie", "melon"],
             "spotify_client_id": "", "spotify_client_secret": "",
             "panel_order": ["cover", "tags", "lyrics"],   # 오른쪽 패널 블록 순서
             "panel_split": [300, 260, 230]}               # 블록 높이 (픽셀)
@@ -33,6 +34,8 @@ def load_settings():
             saved["lyric_sources"] = list(dict.fromkeys(["bugs", "genie"] + saved["lyric_sources"]))
         if not saved.get("world_added"):  # 예전에 저장한 설정에 멜론·유튜브뮤직 자막 추가
             saved["lyric_sources"] = list(dict.fromkeys(saved["lyric_sources"] + ["melon", "ytmusic"]))
+        if not saved.get("kr_tags_added"):  # 예전에 저장한 설정에 국내 태그 검색 사이트 추가
+            saved["tag_sources"] = list(dict.fromkeys(saved["tag_sources"] + ["bugs", "genie", "melon"]))
         return saved
     except (OSError, ValueError):
         return dict(DEFAULTS)

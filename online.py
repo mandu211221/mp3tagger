@@ -54,7 +54,8 @@ def guess(info):
 ALBUM_SOURCES = ("genie", "melon")  # 앨범 단위로만 검색하는 국내 사이트
 
 # 곡 태그를 주는 사이트 (설정 탭에서 고름)
-TAG_SOURCES = {"itunes": "애플뮤직(iTunes)", "spotify": "스포티파이", "ytmusic": "유튜브뮤직"}
+TAG_SOURCES = {"itunes": "애플뮤직(iTunes)", "spotify": "스포티파이", "ytmusic": "유튜브뮤직",
+               "bugs": "벅스", "genie": "지니", "melon": "멜론"}
 
 
 def art_query(info, source, multi=False):
@@ -119,6 +120,10 @@ def _search_tags(query, sources):
             elif source == "ytmusic":
                 from world import ytmusic_tags
                 results += ytmusic_tags(query)
+            elif source in ("bugs", "genie", "melon"):
+                from korea import bugs_tags, genie_tags, melon_tags
+                results += {"bugs": bugs_tags, "genie": genie_tags,
+                            "melon": melon_tags}[source](query)
         except Exception as e:
             errors.append(f"{TAG_SOURCES.get(source, source)}: {e}")
     if not results and errors:
@@ -145,19 +150,34 @@ def search_tags(query, sources=TAG_SOURCES):
     return _search_tags(query, tuple(sources))
 
 
+def _length_gap(info, hit):
+    """검색 결과와 실제 파일의 길이 차이. 결과에 길이가 없으면 모름(None)"""
+    if not hit.get("duration"):
+        return None
+    return abs(hit["duration"] - info["duration"])
+
+
 def rank_tags(info, hits):
     """제목이 같고 길이가 비슷한 순서로 정렬"""
     title = _norm(guess(info)[1])
     return sorted(hits, key=lambda h: (_norm(h["title"]) != title,
-                                       abs(h["duration"] - info["duration"])))
+                                       _length_gap(info, h) is None,
+                                       _length_gap(info, h) or 0))
 
 
 def sure_tag(info, hits):
     """묻지 않고 넣어도 되는 결과만 반환. 애매하면 None"""
     artist, title = guess(info)
     a, t = _norm(artist), _norm(title)
-    good = [h for h in rank_tags(info, hits)
-            if _norm(h["title"]) == t and abs(h["duration"] - info["duration"]) <= (5 if a else 3)]
+    good = []
+    for h in rank_tags(info, hits):
+        if _norm(h["title"]) != t:
+            continue
+        gap = _length_gap(info, h)
+        # 길이를 모르는 결과(멜론)는 제목·가수가 맞으면 인정하되, 길이가 맞는 결과를 우선
+        if gap is not None and gap > (5 if a else 3):
+            continue
+        good.append(h)
     if a:
         good = [h for h in good if _norm(h["artist"])
                 and (a in _norm(h["artist"]) or _norm(h["artist"]) in a)]

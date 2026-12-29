@@ -3,7 +3,7 @@ import os
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QFormLayout,
-    QFrame, QGroupBox, QHBoxLayout,
+    QFrame, QGridLayout, QGroupBox, QHBoxLayout,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
     QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
@@ -136,14 +136,15 @@ class SettingsTab(QScrollArea):
         group = QGroupBox("곡 태그 검색 사이트")
         tags = QFormLayout(group)
         tags.setSpacing(8)
-        checks = QHBoxLayout()
-        checks.setSpacing(14)
+        checks = QGridLayout()
+        checks.setHorizontalSpacing(14)
+        checks.setVerticalSpacing(6)
         self.tag_checks = {}
-        for key, name in online.TAG_SOURCES.items():
+        for index, (key, name) in enumerate(online.TAG_SOURCES.items()):
             check = QCheckBox(name)
             check.setChecked(key in s["tag_sources"])
             self.tag_checks[key] = check
-            checks.addWidget(check)
+            checks.addWidget(check, index // 3, index % 3)
         tags.addRow(checks)
         self.spotify_id = QLineEdit(s["spotify_client_id"],
                                     placeholderText="Client ID")
@@ -230,7 +231,7 @@ class SettingsTab(QScrollArea):
              "art_size": self.art_size.currentData(),
              "art_overwrite": self.art_overwrite,
              "lyric_sources": [k for k, c in self.lyric_checks.items() if c.isChecked()],
-             "korea_added": True, "world_added": True}
+             "korea_added": True, "world_added": True, "kr_tags_added": True}
         main = getattr(self, "main", None)
         if main is not None and hasattr(main, "panel_state"):
             d.update(main.panel_state())   # 패널 블록 순서·높이도 같이 저장
