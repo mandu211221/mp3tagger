@@ -3,7 +3,7 @@ import re
 import sys
 
 from PySide6.QtCore import QItemSelectionModel, Qt, QThread, Signal
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QDialog, QDialogButtonBox,
     QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
@@ -27,6 +27,13 @@ LABELS = {"title": "제목", "artist": "가수", "album": "앨범",
 
 VERSION = "2026.4"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
 COVER_SIZE = 220     # 앨범아트 미리보기 한 변 크기 (픽셀)
+
+
+def app_icon():
+    """창·작업 표시줄 아이콘: assets/mp3tagger.ico (PyInstaller 번들에도 포함)"""
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(base, "assets", "mp3tagger.ico")
+    return QIcon(path) if os.path.exists(path) else QIcon()
 
 
 def mmss(sec):
@@ -1115,6 +1122,7 @@ class Main(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setWindowIcon(app_icon())
     style.apply(app, nas.load_settings().get("theme", "어둡게"))
     w = Main()
     w.show()
