@@ -1,5 +1,15 @@
 # 음악 태그·자막 편집기 (Windows)
 
+<div align="center">
+  <img src="docs/screenshots/banner.png" alt="음악 태그·자막 편집기" width="100%">
+</div>
+
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![PySide6](https://img.shields.io/badge/UI-PySide6%206-41CD52?logo=qt&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Version](https://img.shields.io/badge/version-2026.4-blue)
+
 ## 지원 형식
 mp3, flac, m4a, m4b, mp4, ogg, opus, wav, aiff, wma, ape, wv, dsf
 - wav·aiff·dsf 의 태그, wma·ape 의 자막은 플레이어에 따라 표시되지 않을 수 있습니다.
@@ -62,6 +72,23 @@ mp3, flac, m4a, m4b, mp4, ogg, opus, wav, aiff, wma, ape, wv, dsf
   제목·트랙번호 같은 태그 값 자체는 [저장]을 눌러야 파일에 기록됩니다.
 - 어둡게 테마: 비활성 버튼·입력창 글자, 자막 목록에서 선택된 줄, 메뉴 선택 항목의 글자가
   배경과 충분히 구분되도록(대비 4.5 이상) 밝기를 맞췄습니다.
+
+## 스크린샷
+
+### 메인 화면 (어둡게·기본)
+![메인 화면 (어둡게)](docs/screenshots/main_dark.png)
+
+### 메인 화면 (밝게), 태그·자막 블록
+![메인 화면 (밝게)](docs/screenshots/main_light.png)
+
+### 인터넷 태그 검색
+![인터넷 태그 검색](docs/screenshots/tag_search.png)
+
+### 중복 파일 찾기
+![중복 파일 찾기](docs/screenshots/duplicate_finder.png)
+
+### 설정 탭 (테마·태그·자막 사이트)
+![설정 탭](docs/screenshots/settings_dark.png)
 
 ## 주의
 - 파일을 직접 수정합니다. 처음에는 복사한 폴더로 시험하세요.
