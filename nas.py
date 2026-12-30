@@ -22,7 +22,9 @@ DEFAULTS = {"mode": "smb", "nas": "", "domain": "", "port": 5006, "https": True,
             "tag_sources": ["itunes", "spotify", "ytmusic", "bugs", "genie", "melon"],
             "spotify_client_id": "", "spotify_client_secret": "",
             "panel_order": ["cover", "tags", "lyrics"],   # 오른쪽 패널 블록 순서
-            "panel_split": [300, 260, 230]}               # 블록 높이 (픽셀)
+            "panel_split": [300, 260, 230],               # 블록 높이 (픽셀)
+            "update_auto": True,                          # 실행할 때 업데이트 자동 확인
+            "update_skip": ""}                            # [다음에]로 건너뛴 버전 알림
 
 
 # ---------- 설정 ----------
@@ -49,12 +51,17 @@ def load_password(user):
         return ""
 
 
-def save_settings(s, password):
-    """비밀번호는 설정 파일이 아니라 윈도우 자격 증명 관리자에 저장"""
+def _dump(s):
+    """설정을 파일에 쓴다 (DEFAULTS에 있는 키만 저장된다)"""
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
     with open(CONFIG, "w", encoding="utf-8") as f:
         json.dump({k: s.get(k, v) for k, v in DEFAULTS.items()}, f,
                   ensure_ascii=False, indent=2)
+
+
+def save_settings(s, password):
+    """비밀번호는 설정 파일이 아니라 윈도우 자격 증명 관리자에 저장"""
+    _dump(s)
     if not s["user"]:
         return
     import keyring
@@ -62,6 +69,13 @@ def save_settings(s, password):
         keyring.set_password(SERVICE, s["user"], password)
     elif keyring.get_password(SERVICE, s["user"]) is not None:
         keyring.delete_password(SERVICE, s["user"])
+
+
+def set_setting(key, value):
+    """설정 값 하나만 저장 (비밀번호는 그대로). 업데이트 막대의 [다음에] 기억 등에 쓴다"""
+    s = load_settings()
+    s[key] = value
+    _dump(s)
 
 
 def host_of(address):

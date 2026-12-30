@@ -100,6 +100,14 @@ QFrame#card {{
     border-radius: 10px;
 }}
 
+/* 탭 위 업데이트 알림 막대 */
+QFrame#updateBanner {{
+    background: {p["ACCENT_SOFT"]};
+    border: 1px solid {p["ACCENT"]};
+    border-radius: 8px;
+}}
+QFrame#updateBanner QLabel {{ color: {p["TEXT"]}; font-weight: 600; }}
+
 QLineEdit, QPlainTextEdit, QSpinBox, QComboBox {{
     background: {p["CARD"]};
     border: 1px solid {p["LINE"]};

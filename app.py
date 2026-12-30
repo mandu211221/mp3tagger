@@ -17,6 +17,7 @@ import nas
 import online
 import speech
 import style
+import updater
 from art_picker import ArtPicker
 from duplicates import DuplicateDialog
 from player import LyricList, PlaybackCard
@@ -25,7 +26,7 @@ from settings_tab import RemoteBrowser, SettingsTab
 LABELS = {"title": "제목", "artist": "가수", "album": "앨범",
           "albumartist": "앨범 가수", "date": "연도", "track": "트랙", "genre": "장르"}
 
-VERSION = "2026.4"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
+VERSION = "2026.5"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
 COVER_SIZE = 220     # 앨범아트 미리보기 한 변 크기 (픽셀)
 
 
@@ -137,11 +138,19 @@ class Main(QMainWindow):
         self.dirty, self.lyrics_before = False, ""
         self.remotes = []  # WebDAV 접속 목록
         self.sort_column, self.sort_reverse = -1, False
+        self.check_thread = None   # 업데이트 확인 스레드 (켜질 때 확인하면 생긴다)
 
         root = QWidget()
+        center = QWidget()   # 업데이트 알림 막대 + 탭
+        center_lay = QVBoxLayout(center)
+        center_lay.setContentsMargins(14, 10, 14, 0)
+        center_lay.setSpacing(0)
+        self.banner = updater.UpdateBanner(center, VERSION)
+        center_lay.addWidget(self.banner)
         self.tabs = QTabWidget()
         self.tabs.addTab(root, "편집")
-        self.setCentralWidget(self.tabs)
+        center_lay.addWidget(self.tabs, 1)
+        self.setCentralWidget(center)
         box = QVBoxLayout(root)
         box.setContentsMargins(14, 14, 14, 10)
         box.setSpacing(10)
@@ -347,6 +356,7 @@ class Main(QMainWindow):
         ver = QLabel(f"버전 {VERSION}")
         ver.setObjectName("versionLabel")
         self.statusBar().addPermanentWidget(ver)
+        self.check_update()
 
     def button(self, text, fn, primary=False):
         b = QPushButton(text)
@@ -354,6 +364,22 @@ class Main(QMainWindow):
             b.setProperty("primary", "true")
         b.clicked.connect(lambda _=False: fn())
         return b
+
+    # ---------- 자동 업데이트 확인 ----------
+    def check_update(self):
+        """켜질 때 새 버전을 확인한다 (별도 스레드라 화면이 멈추지 않고, 실패하면 조용히 넘어감)"""
+        if not nas.load_settings().get("update_auto", True):
+            return
+        self.check_thread = updater.CheckThread(VERSION, self)
+        self.check_thread.done.connect(self.update_found)
+        self.check_thread.fail.connect(lambda _msg: None)   # 인터넷이 없으면 알려지지만 않는다
+        self.check_thread.start()
+
+    def update_found(self, info):
+        """더 최신 버전이 있고 [다음에]로 건너뛰지 않았으면 탭 위 알림 막대를 보여준다"""
+        skip = nas.load_settings().get("update_skip") or ""
+        if info.get("newer") and info.get("tag") != skip:
+            self.banner.show_update(info)
 
     # ---------- 오른쪽 패널 블록 (순서·높이는 설정에 저장) ----------
     def panel_state(self):
@@ -1109,6 +1135,8 @@ class Main(QMainWindow):
             f"{len(done)}곡에 자막을 넣었습니다. 실패 {len(missed)}곡\n" + "\n".join(missed[:15]))
 
     def closeEvent(self, event):
+        if self.check_thread is not None and self.check_thread.isRunning():
+            self.check_thread.wait(8000)   # 업데이트 확인이 끝날 때까지 (최대 8초)
         self.playback.stop()
         self.ask_save()
         kept = [c.cache for c in self.remotes if c.pending]

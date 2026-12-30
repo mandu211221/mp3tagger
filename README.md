@@ -8,7 +8,14 @@
 ![PySide6](https://img.shields.io/badge/UI-PySide6%206-41CD52?logo=qt&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Version](https://img.shields.io/badge/version-2026.4-blue)
+![Version](https://img.shields.io/badge/version-2026.5-blue)
+
+## 다운로드
+- **설치 버전**: [Releases](https://github.com/mandu211221/mp3tagger/releases) 에서 `Mp3Tagger-Setup-2026.5.exe` 를 내려받아 실행합니다.
+  관리자 권한 없이 사용자 폴더에 설치되며, 설치 중 바탕화면 바로가기를 만들 수 있습니다.
+- **포터블 버전**: `Mp3Tagger-2026.5-portable.zip` 을 풀어서 `Mp3Tagger.exe` 를 실행합니다.
+- 프로그램을 켤 때 새 버전이 있으면 창 위쪽에 자동으로 알려줍니다 (깃허브 Releases 확인).
+  [다음에]로 넘긴 버전은 다시 알리지 않으며, [설정 → 프로그램 업데이트] 에서 자동 확인을 끌 수 있습니다.
 
 ## 지원 형식
 mp3, flac, m4a, m4b, mp4, ogg, opus, wav, aiff, wma, ape, wv, dsf

@@ -105,6 +105,18 @@ class SettingsTab(QScrollArea):
         screen.addRow("", theme_note)
         outer.addWidget(group)
 
+        group = QGroupBox("프로그램 업데이트")
+        upd = QFormLayout(group)
+        upd.setSpacing(8)
+        self.update_auto = QCheckBox("실행할 때 새 버전 자동으로 확인")
+        self.update_auto.setChecked(bool(s.get("update_auto", True)))
+        self.update_auto.setToolTip(
+            "깃허브 릴리스에서 새 버전을 찾아 창 위에 알려줍니다.\n"
+            "[다음에]를 누른 버전은 다시 알리지 않습니다.\n"
+            "인터넷이 안 되면 아무것도 없이 넘어갑니다.")
+        upd.addRow(self.update_auto)
+        outer.addWidget(group)
+
         group = QGroupBox("NAS 접속")
         form = QFormLayout(group)
         form.setSpacing(8)
@@ -223,6 +235,7 @@ class SettingsTab(QScrollArea):
              "https": self.https.isChecked(), "folder": self.folder.text().strip(),
              "user": self.user.text().strip(), "remember": self.remember.isChecked(),
              "theme": self.theme.currentData(),
+             "update_auto": self.update_auto.isChecked(),
              "tag_sources": [k for k, c in self.tag_checks.items() if c.isChecked()],
              "spotify_client_id": self.spotify_id.text().strip(),
              "spotify_client_secret": self.spotify_secret.text().strip(),
