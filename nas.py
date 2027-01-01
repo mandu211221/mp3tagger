@@ -140,7 +140,9 @@ class WebDav:
         return self.base + quote(path)
 
     def request(self, method, path, ok, **kw):
-        kw.setdefault("timeout", (15, 300))
+        # 응답 대기가 60초를 넘으면 실패로 본다: NAS 업로드가 멈춘 채
+        # 작업 창이 몇 분씩 열려 있는 일이 없게 한다 (연결은 15초)
+        kw.setdefault("timeout", (15, 60))
         r = self.session.request(method, self.url(path), allow_redirects=False, **kw)
         if r.status_code == 401:
             raise RuntimeError("로그인 실패: 아이디 또는 비밀번호를 확인하세요.")

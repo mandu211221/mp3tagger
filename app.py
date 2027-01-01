@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+import time
 
 from PySide6.QtCore import QItemSelectionModel, Qt, QThread, Signal
 from PySide6.QtGui import QIcon, QPixmap
@@ -26,7 +27,7 @@ from settings_tab import RemoteBrowser, SettingsTab
 LABELS = {"title": "제목", "artist": "가수", "album": "앨범",
           "albumartist": "앨범 가수", "date": "연도", "track": "트랙", "genre": "장르"}
 
-VERSION = "2026.5"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
+VERSION = "2026.6"   # 화면에 표시되는 버전 (바꿀 때 여기만 고치면 됨)
 COVER_SIZE = 220     # 앨범아트 미리보기 한 변 크기 (픽셀)
 
 
@@ -452,28 +453,50 @@ class Main(QMainWindow):
 
     def run(self, message, func, total=0):
         dlg = QProgressDialog(message, "중지", 0, total, self)
+        dlg.setWindowTitle("Mp3Tagger")   # 정해진 제목이 없으면 프로세스 이름이 보인다
         dlg.setWindowModality(Qt.ApplicationModal)
         dlg.setMinimumDuration(0)
         dlg.setAutoReset(False)
         dlg.setAutoClose(False)
         worker = Worker(func)
         count = [0]
+        label = [message]
+        stopping = [False]
+        start = time.monotonic()
+
+        def show_label():
+            """안내 글자. 3초 이상 걸리면 경과 시간을 붙여 멈춘 것처럼 보이지 않게 한다"""
+            text = label[0]
+            secs = int(time.monotonic() - start)
+            if secs >= 3 and not stopping[0]:
+                text += f"  ({secs}초 경과)"
+            dlg.setLabelText(text)
 
         def step(text):
-            dlg.setLabelText(text)
+            label[0] = text
+            show_label()
             if total:
-                dlg.setValue(min(count[0], total - 1))
+                dlg.setValue(min(count[0], total))   # 끝낸 곡 수만큼 막대가 움직인다
                 count[0] += 1
 
         worker.progress.connect(step)
         dlg.canceled.connect(worker.requestInterruption)
         dlg.show()
         worker.start()
+        shown_secs = -1
         while not worker.wait(30):
             QApplication.processEvents()
-            if worker.isInterruptionRequested() and not dlg.isVisible():
-                dlg.setLabelText("현재 곡까지 처리하고 중지합니다...")
-                dlg.show()
+            if worker.isInterruptionRequested() and not stopping[0]:
+                stopping[0] = True
+                label[0] = "중지 요청: 현재 곡까지 처리하고 멈춥니다..."
+                show_label()
+            secs = int(time.monotonic() - start)
+            if secs != shown_secs:
+                shown_secs = secs
+                show_label()
+        QApplication.processEvents()   # 늦게 도착한 진행 갱신을 먼저 받아 낸다
+        if total:
+            dlg.setValue(total)   # 전부 끝났음을 100%로 보여 준다
         QApplication.processEvents()
         dlg.canceled.disconnect()
         dlg.close()
@@ -1150,6 +1173,7 @@ class Main(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setApplicationName("Mp3Tagger")
     app.setWindowIcon(app_icon())
     style.apply(app, nas.load_settings().get("theme", "어둡게"))
     w = Main()

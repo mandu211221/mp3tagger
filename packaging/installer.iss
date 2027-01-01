@@ -4,7 +4,7 @@
 ; 이 파일은 UTF-8(BOM)으로 저장해야 한글이 깨지지 않는다.
 
 #define MyAppName "Mp3Tagger"
-#define MyAppVersion "2026.5"
+#define MyAppVersion "2026.6"
 #define MyAppKorean "음악 태그·자막 편집기"
 #define MyAppPublisher "mandu211221"
 #define MyAppExeName "Mp3Tagger.exe"
